@@ -1,0 +1,164 @@
+import java.util.*;
+
+class Sofa{
+    int fsr,fsc,ssr,ssc;
+    char dir;
+    int moves;
+
+    public Sofa(int fsr,int fsc,int ssr, int ssc,char d,int moves){
+        this.fsr=fsr;
+        this.fsc=fsc;
+        this.ssr=ssr;
+        this.ssc=ssc;
+        this.dir=d;
+        this.moves=moves;
+    }
+}
+class Main {
+    static final  String DELIM="-";
+    public static void main(String[] args) {
+      Scanner sc=new Scanner(System.in);
+        int R=sc.nextInt();
+        int C=sc.nextInt();
+        sc.nextLine();
+Queue<Sofa> q=new LinkedList<>();
+        int fsc,fsr,ssr,ssc=0;
+        char[][] g=new char[R][C];
+         fsr=fsc=ssr=ssc=-1;
+        int scnt=0;
+        for(int row=0;row<R;row++){
+            for(int col=0;col<C;col++){
+                char c=sc.next().charAt(0);
+                g[row][col]=c;
+                if(c=='s'){
+                    scnt++;
+                    if(scnt==1){
+                        fsr=row;
+                        fsc=col;
+                    }
+                    else{
+                        ssr=row;
+                        ssc=col;
+                        Sofa s=new Sofa(fsr,fsc,ssr,ssc,(fsr==ssr)?'H':'V',0);
+                        q.add(s);
+                    }
+                }
+                
+            }
+            
+        }
+Set<String> vis=new HashSet<>();
+        StringBuilder sv=new StringBuilder();
+        sv.append(fsr).append(DELIM).append(fsc).append(DELIM);
+        sv.append(ssr).append(DELIM).append(ssc);
+        String str=sv.toString();
+        vis.add(str);
+        while(!q.isEmpty()){
+           Sofa s=q.poll();
+            if(g[s.fsr][s.fsc]=='S' && g[s.ssr][s.ssc]=='S'){
+                System.out.println((s.moves));
+                return;
+            }
+if(s.dir=='H'){
+    if(s.ssc<C-1 && g[s.ssr][s.ssc+1]!='H'){
+        if(canAdd(s.ssr,s.ssc,s.ssr,s.ssc+1,vis)){
+            q.add(new Sofa(s.ssr,s.ssc,s.ssr,s.ssc+1,'H',(s.moves+1)));
+        }
+    }
+
+    if(s.fsc>0 && g[s.fsr][s.fsc-1]!='H'){
+        if(canAdd(s.fsr,s.fsc-1,s.fsr,s.fsc,vis)){
+            q.add(new Sofa(s.fsr,s.fsc-1,s.fsr,s.fsc,'H',(s.moves+1)));
+        }
+        
+    }
+    if(s.fsr>0 && g[s.fsr-1][s.fsc]!='H' && g[s.ssr-1][s.ssc]!='H'){
+        if(canAdd(s.fsr-1,s.fsc,s.ssr-1,s.ssc,vis)){
+            q.add(new Sofa(s.fsr-1,s.fsc,s.ssr-1,s.ssc,'H',(s.moves+1)));
+        }
+    }
+
+    if(s.fsr<R-1 && g[s.fsr+1][s.fsc]!='H' && g[s.ssr+1][s.ssc]!='H'){
+        if(canAdd(s.fsr+1,s.fsc,s.ssr+1,s.ssc,vis)){
+            q.add(new Sofa(s.fsr+1,s.fsc,s.ssr+1,s.ssc,'H',(s.moves+1)));
+        }
+    }
+//Rotation clockwise
+    if(s.fsr>0 && g[s.fsr-1][s.fsc]!='H' && g[s.ssr-1][s.ssc]!='H'){
+        if(canAdd(s.ssr-1,s.ssc,s.ssr ,s.ssc,vis)){
+            q.add(new Sofa(s.ssr-1,s.ssc,s.ssr,s.ssc,'V',(s.moves+1)));
+        }
+        if(canAdd(s.fsr-1,s.fsc,s.fsr,s.fsc,vis)){
+            q.add(new Sofa(s.fsr-1,s.fsc,s.fsr,s.fsc,'V',(s.moves+1)));
+        }
+    }
+    if(s.fsr<R-1 && g[s.fsr+1][s.fsc]!='H' && g[s.ssr+1][s.ssc]!='H'){
+        if(canAdd(s.ssr,s.ssc,s.ssr+1,s.ssc,vis)){
+            q.add(new Sofa(s.ssr,s.ssc,s.ssr+1,s.ssc,'V',(s.moves+1)));
+        }
+        if(canAdd(s.fsr,s.fsc,s.fsr+1,s.fsc,vis)){
+            q.add(new Sofa(s.fsr,s.fsc,s.fsr+1,s.fsc,'V',(s.moves+1)));
+        }
+    }
+    
+}
+            if(s.dir=='V'){
+                if(s.fsc<C-1 && g[s.fsr][s.fsc+1]!='H' && g[s.ssr][s.ssc+1]!='H'){
+                    if(canAdd(s.fsr,s.fsc+1,s.ssr,s.ssc+1,vis)){
+                        q.add(new Sofa(s.fsr,s.fsc+1,s.ssr,s.ssc+1,'V',(s.moves+1)));
+                    }
+
+                    
+                }
+                if(s.fsc>0 && g[s.fsr][s.fsc-1]!='H' && g[s.ssr][s.ssc-1]!='H'){
+                    if(canAdd(s.fsr,s.fsc-1,s.ssr,s.ssc-1,vis)){
+                        q.add(new Sofa(s.fsr,s.fsc-1,s.ssr,s.ssc-1,'V',(s.moves+1)));
+                    }
+                }
+
+                if(s.fsr>0 && g[s.fsr-1][s.fsc]!='H'){
+                    if(canAdd(s.fsr-1,s.fsc,s.fsr,s.fsc,vis)){
+                        q.add(new Sofa(s.fsr-1,s.fsc,s.fsr,s.fsc,'V',(s.moves+1)));
+                    }
+                }
+        if(s.ssr<R-1 && g[s.ssr+1][s.ssc]!='H'){
+            if(canAdd(s.ssr,s.ssc,s.ssr+1,s.ssc,vis)){
+                q.add(new Sofa(s.ssr,s.ssc,s.ssr+1,s.ssc,'V',(s.moves+1)));
+            }
+        }
+    //rotation
+      if(s.fsc<C-1 && g[s.fsr][s.fsc+1]!='H' && g[s.ssr][s.ssc+1]!='H'){
+          if(canAdd(s.ssr,s.ssc,s.ssr,s.ssc+1,vis)){
+              q.add(new Sofa(s.ssr,s.ssc,s.ssr,s.ssc+1,'H',(s.moves+1)));
+          }
+          if(canAdd(s.fsr,s.fsc,s.fsr,s.fsc+1,vis)){
+              q.add(new Sofa(s.fsr,s.fsc,s.fsr,s.fsc+1,'H',(s.moves+1)));
+          }
+      }  
+                if(s.fsc>0 && g[s.fsr][s.fsc-1]!='H' && g[s.ssr][s.ssc-1]!='H'){
+                    if(canAdd(s.ssr,s.ssc-1,s.ssr,s.ssc,vis)){
+                        q.add(new Sofa(s.ssr,s.ssc-1,s.ssr,s.ssc,'H',(s.moves+1)));
+                    }
+                    if(canAdd(s.fsr,s.fsc-1,s.fsr,s.fsc,vis)){
+                        q.add(new Sofa(s.fsr,s.fsc-1,s.fsr,s.fsc,'H',(s.moves+1)));
+                    }
+                }
+            }
+            
+        }
+        System.out.println("Impossible");
+        
+    }
+    
+    public static boolean canAdd(int fsr,int fsc,int ssr,int ssc,Set<String> vis){
+        StringBuilder sb=new StringBuilder();
+        sb.append(fsr).append(DELIM).append(fsc).append(DELIM);
+        sb.append(ssr).append(DELIM).append(ssc);
+        String key=sb.toString();
+        if(vis.contains(key)){
+            return false;
+        }
+        vis.add(key);
+        return true;
+    }
+}
