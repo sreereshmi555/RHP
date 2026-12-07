@@ -1,0 +1,65 @@
+import java.util.*;
+class Main {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+        int R=sc.nextInt();
+        int C=sc.nextInt();
+        sc.nextLine();
+        char[][] g=new char[R][C];
+        Queue<int[]> q=new LinkedList<>();
+        for(int i=0;i<R;i++){
+            String s=sc.nextLine();
+            String[] arr=s.split(" ");
+
+            for(int j=0;j<C;j++){
+                char ch=arr[j].charAt(0);
+                g[i][j]=ch;
+                if(g[i][j]=='R'){
+                    q.add(new int[]{i,j});
+                   
+                }
+            }
+        }
+
+
+        int[][] diff={{0,1},{0,-1},{1,0},{-1,0},{-1,-1},{1,1},{1,-1},{-1,1}};
+int cnt=0;
+
+        while(!q.isEmpty()){
+            int qsize=q.size();
+            cnt++;
+
+            while(qsize-- >0){
+                int[] co=q.poll();
+                int row=co[0];
+                int col=co[1];
+
+                
+
+                for(int i=0;i<8;i++){
+                    int ar=row+diff[i][0];
+                    int ac=col+diff[i][1];
+
+
+                    if(ar>=0 && ar<R && ac>=0 && ac<C && (g[ar][ac]=='0' || g[ar][ac]=='C') ){
+                        if(g[ar][ac]=='C'){
+                    System.out.println(cnt);
+                    return ;
+                }
+                        
+                        g[ar][ac]='1';
+                        q.add(new int[]{ar,ac});
+                        
+                    }
+                }
+            }
+
+        
+        }
+            
+        
+
+     System.out.println("-1");       
+        
+    }
+}
